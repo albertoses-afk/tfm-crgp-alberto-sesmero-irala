@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Entornos virtuales
+venv/
+.venv/
+.env
+
+# AWS (por seguridad)
+.aws/
+*.pem
+
+# Archivos temporales
+.DS_Store
+Thumbs.db

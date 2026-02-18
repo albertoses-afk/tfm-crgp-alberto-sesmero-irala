@@ -1,0 +1,17 @@
+[theme]
+base = "dark"
+
+
+backgroundColor = "#0B2A3B"
+
+# Fondo de contenedores / páginas secundarias
+secondaryBackgroundColor = "#FFFFFF"
+
+# Texto principal
+textColor = "#0B1F2A"
+
+# Color primario (naranja corporativo)
+primaryColor = "#E57200"
+
+# Fuente limpia y corporativa
+font = "sans serif"

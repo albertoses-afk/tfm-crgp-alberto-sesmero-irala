@@ -1,0 +1,1 @@
+MSCK REPAIR TABLE crgp_db.mcilqh_staging;

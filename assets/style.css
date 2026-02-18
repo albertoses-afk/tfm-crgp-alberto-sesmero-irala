@@ -1,0 +1,55 @@
+/* ===== BOTONES PRINCIPALES ===== */
+.stButton > button {
+    background-color: #0E3A55;
+    color: #FFFFFF;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid #E57200;
+}
+
+/* Hover */
+.stButton > button:hover {
+    background-color: #E57200;
+    color: #FFFFFF;
+}
+
+
+/* ===== TEXTO GENERAL EN TEMA OSCURO ===== */
+body, p, span, label, div {
+    color: #FFFFFF;
+}
+
+/* Títulos */
+h1, h2, h3, h4, h5, h6 {
+    color: #FFFFFF;
+}
+
+/* Texto de widgets (selectbox, inputs, etc.) */
+.stMarkdown,
+.stText,
+.stRadio label,
+.stCheckbox label {
+    color: #FFFFFF !important;
+}
+
+
+/* === Tablas corporativas === */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+th {
+    background-color: #0B2A3B;
+    color: white;
+    padding: 8px;
+    text-align: center !important;
+}
+
+td {
+    background-color: #0E3A55;
+    color: white;
+    padding: 6px;
+    text-align: center !important;
+}
