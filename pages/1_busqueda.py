@@ -48,51 +48,74 @@ if "selected_cil" not in st.session_state:
 # -----------------------------------------------------------------------------
 campos = {
     "Cod CIL": "cod_cil",
+    "Titular": "titular",
+    "Cod PF": "pf",
+    "Cod Central": "cod_central",
+    "Descripción Instalación": "nombre_central",
 }
 
-campo_label = st.selectbox("Campo de búsqueda", campos.keys())
-valor = st.text_input("Valor a buscar")
+campos_seleccionados = st.multiselect("Campos de búsqueda", options=list(campos.keys()))
+
 tipo = st.radio("Tipo de búsqueda", ["Igual a", "Contiene"])
+
+# Diccionario donde guardaremos los valores introducidos
+valores_busqueda = {}
+
+# Generar un input por cada campo seleccionado
+for campo_label in campos_seleccionados:
+    valores_busqueda[campo_label] = st.text_input(f"Valor para {campo_label}",
+        key=f"input_{campo_label}")
 
 # -----------------------------------------------------------------------------
 # Ejecución de búsqueda
 # -----------------------------------------------------------------------------
 
 if st.button("Buscar"):
-    columna = campos[campo_label]
 
-    if tipo == "Igual a":
-        filtro = f"{columna} = '{valor}'"
-    else:
-        filtro = f"LOWER({columna}) LIKE LOWER('%{valor}%')"
-    # Query con lógica SCD (Slowly Changing Dimension): Se obtiene únicamente
-    # el último registro por cod_cil
+    filtros = []
+
+    for campo_label, valor in valores_busqueda.items():
+
+        if valor:  # Solo si el usuario ha introducido algo
+            columna = campos[campo_label]
+
+            if tipo == "Igual a":
+                filtros.append(f"{columna} = '{valor}'")
+            else:
+                filtros.append(f"LOWER({columna}) LIKE LOWER('%{valor}%')")
+
+    if not filtros:
+        st.warning("Introduce al menos un valor de búsqueda.")
+        st.stop()
+
+    where_clause = " AND ".join(filtros)
+
     query = f"""
-    SELECT *
-    FROM (
+    WITH ultimos_registros AS (
         SELECT *,
                ROW_NUMBER() OVER (
                    PARTITION BY cod_cil
                    ORDER BY fecha_modificacion DESC
                ) AS rn
         FROM crgp_db.instalaciones_scd
-        WHERE {filtro}
     )
-    WHERE rn = 1
-    """
     
-    # Ejecución contra Athena
+    SELECT *
+    FROM ultimos_registros
+    WHERE rn = 1
+    AND {where_clause}
+    """
+
     st.session_state.df_resultados = run_query(query)
 
-    if not st.session_state.df_resultados.empty:
-        st.session_state.selected_cil = (st.session_state.df_resultados.iloc[0]["cod_cil"])
-        if st.session_state.df_resultados is not None: 
-            # Caso sin resultados
-            if st.session_state.df_resultados.empty:
-                st.warning("No se han encontrado resultados.")
+    if st.session_state.df_resultados is not None:
 
-            else:
-                st.switch_page("pages/3_editar_instalacion.py")
-        
+        if st.session_state.df_resultados.empty:
+            st.warning("No se han encontrado resultados.")
+        else:
+            st.session_state.selected_cil = (
+                st.session_state.df_resultados.iloc[0]["cod_cil"]
+            )
+            st.switch_page("pages/3_editar_instalacion.py")
 
         
